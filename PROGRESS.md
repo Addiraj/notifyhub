@@ -101,3 +101,10 @@
 - Verified live endpoints: `/api/health/` (HTTP 200 `{"status":"ok"}`), `/api/ready/` (HTTP 200 `{"status":"ok","database":"ok"}`), `/api/schema/` (HTTP 200 `application/vnd.oai.openapi`, 27,709 bytes), `/api/docs/` (HTTP 200 Swagger UI), unauthenticated `/api/triggers/`, `/api/logs/`, `/api/provider-status/` (HTTP 401), CORS preflight allowing `https://notifyhub-seven-iota.vercel.app` and blocking `https://untrusted.example`.
 - Set `VITE_API_BASE_URL=https://notifyhub-api-q32n.onrender.com/api` on Vercel project `notifyhub` (Production & Preview). Pushing this doc update triggers a Vercel production rebuild baking the live API URL into the bundle.
 - Still remaining: create the hosted admin account via Render's External Database URL (`createsuperuser`), verify hosted login/logout, database persistence, OneSignal Web Push on `https://notifyhub-seven-iota.vercel.app`, real provider deliveries (WhatsApp Login template still pending Meta review; Logout WhatsApp unconfigured), and record the walkthrough video.
+
+### Hosted admin sign-in and provider status check (2027-01-01)
+- Re-verified Render `/api/ready/` (HTTP 200 `{"status":"ok","database":"ok"}` after ~30s free-tier cold start).
+- Administrator account created on hosted Render PostgreSQL and signed in at `https://notifyhub-seven-iota.vercel.app/admin/providers` (user screenshot).
+- Hosted Provider Status shows `Current mode: real`, with **WhatsApp Cloud API**, **Brevo email**, and **OneSignal Web Push** all reporting `Configured` / `Credentials: Present` (`Connectivity: Not verified`).
+- **Action needed:** OneSignal card shows **`Identity flag: Disabled locally`** (`ONESIGNAL_IDENTITY_VERIFICATION_ENABLED` is still `false` on Render). Set it to `true` on Render after confirming Identity Verification is enabled in OneSignal and adding `https://notifyhub-seven-iota.vercel.app` as the Web Push origin.
+- Still unverified on hosted deployment: template persistence across reload, live Brevo email receipt, OneSignal browser subscription/receipt, Meta WhatsApp approval/delivery, and walkthrough video.

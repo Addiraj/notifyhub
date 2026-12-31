@@ -2,7 +2,7 @@
 
 NotifyHub is a Django REST Framework and React application for configuring and auditing login/logout notifications across WhatsApp, transactional email, and browser Web Push. It was built for the StarClinch backend developer assessment. Provider responses are recorded as accepted, failed, skipped, or unknown; acceptance is not proof of end-user delivery.
 
-**Deployment state:** GitHub repository pushed and CI passing; backend deployed on Render and frontend deployed on Vercel with cross-origin communication verified. Live admin account, end-to-end provider deliveries (WhatsApp pending Meta approval, Web Push receipt unverified), and walkthrough video remain to be completed/verified.
+**Deployment state:** GitHub repository pushed and CI passing; backend deployed on Render and frontend deployed on Vercel with cross-origin communication, hosted admin login, and real-mode provider configuration verified. OneSignal identity verification flag on Render (`ONESIGNAL_IDENTITY_VERIFICATION_ENABLED`), end-to-end hosted provider deliveries (WhatsApp pending Meta approval, Web Push receipt unverified), and walkthrough video remain to be completed/verified.
 
 | Resource | URL |
 | --- | --- |
