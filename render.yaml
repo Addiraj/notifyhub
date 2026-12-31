@@ -51,7 +51,7 @@ services:
       - key: ONESIGNAL_REST_API_KEY
         sync: false
       - key: ONESIGNAL_IDENTITY_VERIFICATION_ENABLED
-        value: "false"
+        value: "true"
       - key: ONESIGNAL_IDENTITY_PRIVATE_KEY
         sync: false
       - key: NOTIFYHUB_TEST_RECIPIENT_USER_IDS
