@@ -2,12 +2,14 @@
 
 NotifyHub is a Django REST Framework and React application for configuring and auditing login/logout notifications across WhatsApp, transactional email, and browser Web Push. It was built for the StarClinch backend developer assessment. Provider responses are recorded as accepted, failed, skipped, or unknown; acceptance is not proof of end-user delivery.
 
-**Deployment state:** Not deployed yet. Live URLs are intentionally placeholders until a deployment is completed and verified.
+**Deployment state:** GitHub repository pushed and CI passing; frontend deployed on Vercel (awaiting Render backend URL for `VITE_API_BASE_URL`). Backend API, end-to-end hosted auth/persistence, and walkthrough video remain pending.
 
 | Resource | URL |
 | --- | --- |
-| Frontend | `[VERCEL_FRONTEND_URL - pending deployment]` |
-| Backend API | `[RENDER_BACKEND_URL - pending deployment]` |
+| GitHub repository | https://github.com/Addiraj/notifyhub |
+| GitHub Actions CI | https://github.com/Addiraj/notifyhub/actions/runs/52950737714 (passed) |
+| Frontend (Vercel) | https://notifyhub-seven-iota.vercel.app *(awaiting `VITE_API_BASE_URL` after Render deploy)* |
+| Backend API (Render) | `[RENDER_BACKEND_URL - pending deployment]` |
 | API docs | `[RENDER_BACKEND_URL]/api/docs/ - pending deployment` |
 | Walkthrough video | `[WALKTHROUGH_VIDEO_URL - not recorded]` |
 

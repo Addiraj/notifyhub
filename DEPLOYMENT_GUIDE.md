@@ -1,6 +1,11 @@
 # NotifyHub deployment guide
 
-Target topology: Django REST API and PostgreSQL on Render; React + Vite static frontend on Vercel. The repository is prepared for deployment, but neither service has been created and no URL is live. Complete all dashboard steps below; do not report success until the final checks pass.
+Target topology: Django REST API and PostgreSQL on Render; React + Vite static frontend on Vercel.
+
+**Current status (31 December 2026):**
+- **GitHub:** Pushed to `https://github.com/Addiraj/notifyhub` (`main`, public). CI workflow passed both `frontend` and `backend` jobs (run `52950737714`).
+- **Vercel:** Deployed and verified at **`https://notifyhub-seven-iota.vercel.app`** (team `SimpleON`, project `notifyhub`, Root Directory `frontend`). Deep links (`/login`, `/dashboard`, `/admin/settings`) return HTTP 200 HTML, and `/OneSignalSDKWorker.js` returns HTTP 200 `application/javascript; charset=utf-8` with `Service-Worker-Allowed: /`. **`VITE_API_BASE_URL` is not configured yet** and must be added after the Render backend URL exists, followed by a Vercel redeploy.
+- **Render:** Not deployed yet (no Render CLI or plugin authenticated). Complete the Render Blueprint steps below, then verify end-to-end communication and update the placeholder URLs.
 
 ## Before provisioning
 
@@ -11,34 +16,21 @@ Target topology: Django REST API and PostgreSQL on Render; React + Vite static f
 
 ## GitHub source repository
 
-There is currently no Git metadata or remote in this workspace, and no GitHub authentication connector is available to this session. Create a private GitHub repository and use GitHub Desktop or these commands from PowerShell after reviewing the staged files:
+Already created and pushed to **`https://github.com/Addiraj/notifyhub`** (`main`, public). GitHub Actions CI (`.github/workflows/ci.yml`) runs automatically on push and pull request; run `52950737714` passed both `frontend` and `backend` jobs (PostgreSQL 16 service + `manage.py check --deploy`).
 
-```powershell
-git init -b main
-git status --short --ignored
-git add .gitignore AGENTS.md DESIGN.md IMPLEMENTATION_PLAN.md README.md REQUIREMENTS.md REQUIREMENTS_CHECKLIST.md PROGRESS.md PROVIDER_SETUP.md SECURITY_REVIEW.md TEST_REPORT.md DEPLOYMENT_GUIDE.md render.yaml openapi.yaml .github backend frontend
-git status --short
-git diff --cached --check
-git diff --cached --name-only
-git diff --cached -- backend/.env backend/.env.dev-admin frontend/.env
-git commit -m "Prepare NotifyHub for Render and Vercel deployment"
-git remote add origin https://github.com/<YOUR_GITHUB_ACCOUNT>/<YOUR_PRIVATE_REPO>.git
-git push -u origin main
-```
-
-The final diff command should show no secret contents; ignored `.env` files should not be staged. If a secret appears in staged files or history, stop and rotate it. `render.yaml`, `.github/workflows/ci.yml`, source code, migrations, tests, examples, and documentation should be committed. `node_modules`, `.venv`, databases, caches, local secrets, and generated build output should not.
-
-GitHub Actions runs automatically on push and pull request. Wait for both backend and frontend jobs to pass before connecting the repository to hosting.
+If you push updates from this Windows workspace and encounter a Git dubious-ownership warning, prefix Git commands with `-c safe.directory=F:/Notifyhub` (or configure `safe.directory` locally). Never stage `backend/.env`, `backend/.env.dev-admin`, `frontend/.env`, `.venv/`, `node_modules/`, `backend/db.sqlite3`, caches, or build output.
 
 ## Vercel frontend
 
-1. Import the GitHub repository as a new Vercel project. Set **Root Directory** to `frontend`; use the Vite preset, **Install Command** `npm ci`, **Build Command** `npm run build`, and **Output Directory** `dist`.
-2. Set build environment variables for Preview/Production as applicable:
+Project **`notifyhub`** (team `SimpleON`) is already linked to `Addiraj/notifyhub` with **Root Directory** `frontend` and deployed to **`https://notifyhub-seven-iota.vercel.app`**.
+
+Remaining Vercel step after Render gives you the backend URL:
+1. Set these environment variables in Vercel (**Settings → Environment Variables** for Production/Preview):
    - `VITE_API_BASE_URL=https://<render-api-host>/api`
-   - `VITE_ONESIGNAL_APP_ID=<public-OneSignal-app-id>`
-3. Deploy once to obtain the final HTTPS hostname. If the Render hostname or API URL is not known yet, set `VITE_API_BASE_URL` again after the API exists and redeploy. Do not substitute localhost in a production environment.
-4. `frontend/vercel.json` serves client-side routes from `index.html` while checking the built file system first. It adds JavaScript content type and a root service-worker scope to `/OneSignalSDKWorker.js`. The source is `frontend/public/OneSignalSDKWorker.js`, so Vite must copy it to `dist/OneSignalSDKWorker.js`.
-5. Record the exact deployed frontend origin, such as `https://<project>.vercel.app`. Use that exact value for Render `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS`; include a custom domain only after it has been assigned.
+   - `VITE_ONESIGNAL_APP_ID=<public-OneSignal-app-id>` *(optional for runtime since the backend supplies `app_id` via `/api/push/identity/`, recommended for parity with `.env.example`)*
+2. Trigger a **Redeploy** in Vercel so Vite bakes `VITE_API_BASE_URL` into the production bundle (without it, the app falls back to `http://127.0.0.1:8000/api`).
+3. Keep `frontend/vercel.json` as configured: it serves client-side routes from `index.html` while serving `/OneSignalSDKWorker.js` directly with `Content-Type: application/javascript; charset=utf-8` and `Service-Worker-Allowed: /`.
+4. Use the exact origin **`https://notifyhub-seven-iota.vercel.app`** for Render's `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS` (and OneSignal's Web Push site configuration).
 
 ## Render backend and PostgreSQL
 
