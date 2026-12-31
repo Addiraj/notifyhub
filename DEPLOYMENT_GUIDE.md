@@ -4,8 +4,9 @@ Target topology: Django REST API and PostgreSQL on Render; React + Vite static f
 
 **Current status (31 December 2026):**
 - **GitHub:** Pushed to `https://github.com/Addiraj/notifyhub` (`main`, public). CI workflow passed both `frontend` and `backend` jobs (run `52950737714`).
-- **Vercel:** Deployed and verified at **`https://notifyhub-seven-iota.vercel.app`** (team `SimpleON`, project `notifyhub`, Root Directory `frontend`). Deep links (`/login`, `/dashboard`, `/admin/settings`) return HTTP 200 HTML, and `/OneSignalSDKWorker.js` returns HTTP 200 `application/javascript; charset=utf-8` with `Service-Worker-Allowed: /`. **`VITE_API_BASE_URL` is not configured yet** and must be added after the Render backend URL exists, followed by a Vercel redeploy.
-- **Render:** Not deployed yet (no Render CLI or plugin authenticated). Complete the Render Blueprint steps below, then verify end-to-end communication and update the placeholder URLs.
+- **Render:** Deployed and verified at **`https://notifyhub-api-q32n.onrender.com`** (Free tier `notifyhub-api` + `notifyhub-postgres`). Verified `/api/health/` (`{"status":"ok"}`), `/api/ready/` (`{"status":"ok","database":"ok"}`), `/api/schema/` (OpenAPI 3.0.3, 27,709 bytes), `/api/docs/`, 401 auth guards on admin endpoints, and CORS allowing `https://notifyhub-seven-iota.vercel.app` while blocking untrusted origins.
+- **Vercel:** Deployed at **`https://notifyhub-seven-iota.vercel.app`** (team `SimpleON`, project `notifyhub`, Root Directory `frontend`). `VITE_API_BASE_URL=https://notifyhub-api-q32n.onrender.com/api` is configured for Production and Preview. Deep links (`/login`, `/dashboard`, `/admin/settings`) return HTTP 200 HTML, and `/OneSignalSDKWorker.js` returns HTTP 200 `application/javascript; charset=utf-8` with `Service-Worker-Allowed: /`.
+- **Remaining:** Create the administrator account via Render's External Database URL (`createsuperuser`), verify hosted login/logout, database persistence across refreshes, provider status, OneSignal Web Push on the Vercel origin, and real provider deliveries; record the walkthrough video.
 
 ## Before provisioning
 
@@ -24,11 +25,13 @@ If you push updates from this Windows workspace and encounter a Git dubious-owne
 
 Project **`notifyhub`** (team `SimpleON`) is already linked to `Addiraj/notifyhub` with **Root Directory** `frontend` and deployed to **`https://notifyhub-seven-iota.vercel.app`**.
 
-Remaining Vercel step after Render gives you the backend URL:
-1. Set these environment variables in Vercel (**Settings → Environment Variables** for Production/Preview):
-   - `VITE_API_BASE_URL=https://<render-api-host>/api`
-   - `VITE_ONESIGNAL_APP_ID=<public-OneSignal-app-id>` *(optional for runtime since the backend supplies `app_id` via `/api/push/identity/`, recommended for parity with `.env.example`)*
-2. Trigger a **Redeploy** in Vercel so Vite bakes `VITE_API_BASE_URL` into the production bundle (without it, the app falls back to `http://127.0.0.1:8000/api`).
+**Environment variables configured on Vercel (`notifyhub`, team `SimpleON`):**
+- `VITE_API_BASE_URL=https://notifyhub-api-q32n.onrender.com/api` *(Production & Preview)*
+- `VITE_ONESIGNAL_APP_ID=<public-OneSignal-app-id>` *(optional at runtime since the backend supplies `app_id` via `/api/push/identity/`, recommended for parity with `.env.example`)*
+
+To verify or update them later:
+1. Open Vercel (**`notifyhub` → Settings → Environment Variables**).
+2. Trigger a **Redeploy** after any change so Vite bakes the value into the production bundle.
 3. Keep `frontend/vercel.json` as configured: it serves client-side routes from `index.html` while serving `/OneSignalSDKWorker.js` directly with `Content-Type: application/javascript; charset=utf-8` and `Service-Worker-Allowed: /`.
 4. Use the exact origin **`https://notifyhub-seven-iota.vercel.app`** for Render's `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS` (and OneSignal's Web Push site configuration).
 

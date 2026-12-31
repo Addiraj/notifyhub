@@ -2,15 +2,16 @@
 
 NotifyHub is a Django REST Framework and React application for configuring and auditing login/logout notifications across WhatsApp, transactional email, and browser Web Push. It was built for the StarClinch backend developer assessment. Provider responses are recorded as accepted, failed, skipped, or unknown; acceptance is not proof of end-user delivery.
 
-**Deployment state:** GitHub repository pushed and CI passing; frontend deployed on Vercel (awaiting Render backend URL for `VITE_API_BASE_URL`). Backend API, end-to-end hosted auth/persistence, and walkthrough video remain pending.
+**Deployment state:** GitHub repository pushed and CI passing; backend deployed on Render and frontend deployed on Vercel with cross-origin communication verified. Live admin account, end-to-end provider deliveries (WhatsApp pending Meta approval, Web Push receipt unverified), and walkthrough video remain to be completed/verified.
 
 | Resource | URL |
 | --- | --- |
 | GitHub repository | https://github.com/Addiraj/notifyhub |
 | GitHub Actions CI | https://github.com/Addiraj/notifyhub/actions/runs/52950737714 (passed) |
-| Frontend (Vercel) | https://notifyhub-seven-iota.vercel.app *(awaiting `VITE_API_BASE_URL` after Render deploy)* |
-| Backend API (Render) | `[RENDER_BACKEND_URL - pending deployment]` |
-| API docs | `[RENDER_BACKEND_URL]/api/docs/ - pending deployment` |
+| Frontend (Vercel) | https://notifyhub-seven-iota.vercel.app |
+| Backend API (Render) | https://notifyhub-api-q32n.onrender.com |
+| API docs (Swagger UI) | https://notifyhub-api-q32n.onrender.com/api/docs/ |
+| OpenAPI schema | https://notifyhub-api-q32n.onrender.com/api/schema/ |
 | Walkthrough video | `[WALKTHROUGH_VIDEO_URL - not recorded]` |
 
 ## Features
