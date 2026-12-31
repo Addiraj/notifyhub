@@ -34,19 +34,37 @@ Remaining Vercel step after Render gives you the backend URL:
 
 ## Render backend and PostgreSQL
 
-1. In the Render Dashboard choose **New → Blueprint**, connect the GitHub repository, and select its `render.yaml`. Review the Blueprint plan and resource retention/cost. The file declares `notifyhub-api`, `notifyhub-postgres`, a generated Django `SECRET_KEY`, PostgreSQL `DATABASE_URL`, `collectstatic`, a pre-deploy migration/seed step, and `/api/ready/` health checks.
-2. Use a paid Render web service if you rely on `preDeployCommand`; Render only runs that command for paid web services. The Blueprint command is:
+`render.yaml` is configured for **Render's Free tier** (`plan: free` for both `notifyhub-api` and `notifyhub-postgres`) for the assessment preview.
+
+1. In the Render Dashboard choose **New → Blueprint**, connect **`Addiraj/notifyhub`**, and select [render.yaml](render.yaml). Confirm both resources show **Free (\$0/month)** before clicking **Apply**.
+2. Because Render Free web services do **not** run `preDeployCommand` or provide interactive **Shell/SSH**, `startCommand` runs migrations and the idempotent trigger seed automatically on every deploy/start:
 
    ```sh
-   python manage.py migrate && python manage.py seed_notifications
+   python manage.py migrate --noinput && python manage.py seed_notifications && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 60 --access-logfile -
    ```
 
-   The seed command uses `get_or_create`, so repeated runs preserve existing trigger/template settings. For a manual migration window, back up the production database first, run `python manage.py migrate` from the Render service Shell, verify the result, then deploy/start the service. Do not run a schema-destructive migration against production without a tested backup/rollback plan.
+   `seed_notifications` uses `get_or_create`, so repeated runs preserve existing trigger/template settings. For a production upgrade later, move `migrate && seed_notifications` back to `preDeployCommand` on a paid web service.
+3. During Blueprint setup, set both origin settings to the exact live Vercel URL:
+   - `CORS_ALLOWED_ORIGINS=https://notifyhub-seven-iota.vercel.app`
+   - `CSRF_TRUSTED_ORIGINS=https://notifyhub-seven-iota.vercel.app`
 
-3. During Blueprint setup, set the exact HTTPS Vercel origin for both `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS`. The Blueprint generates `SECRET_KEY` and obtains `DATABASE_URL` from its Render PostgreSQL resource. Render's host is allowed from the service's trusted `RENDER_EXTERNAL_HOSTNAME` in addition to the explicit host setting.
-4. Add provider secrets through Render's Environment page only (not source files): `WHATSAPP_ACCESS_TOKEN`, `PHONE_NUMBER_ID`, `WHATSAPP_BUSINESS_ACCOUNT_ID`, `WHATSAPP_TEST_RECIPIENTS`, `BREVO_API_KEY`, `BREVO_FROM_EMAIL`, `BREVO_FROM_NAME`, `ONESIGNAL_APP_ID`, `ONESIGNAL_REST_API_KEY`, and `ONESIGNAL_IDENTITY_PRIVATE_KEY`. Set `ONESIGNAL_IDENTITY_VERIFICATION_ENABLED=true` only after enabling the feature in the OneSignal app. Set `NOTIFICATION_PROVIDER_MODE=real` for a real deployment. The Blueprint declares real mode.
-5. Ensure `NOTIFYHUB_DEBUG=false`, `NOTIFYHUB_ENV=production`, and `TRUST_PROXY_SSL_HEADER=true` remain set for Render's TLS-terminating proxy. Do not set wildcard hosts or CORS origins. Configure custom backend domains in Render and include them in `ALLOWED_HOSTS`.
-6. After the first successful backend deploy, open **Shell** for `notifyhub-api` and run `python manage.py createsuperuser` interactively. Use a unique password and do not put it in the shell command, Blueprint, CI, or repository. Login uses the account email. `seed_notifications` has already created Login and Logout.
+   The Blueprint generates `SECRET_KEY` and wires `DATABASE_URL` automatically from `notifyhub-postgres`. Render's assigned hostname is accepted via `RENDER_EXTERNAL_HOSTNAME`.
+4. Add provider secrets through Render's Environment page only (not source files): `WHATSAPP_ACCESS_TOKEN`, `PHONE_NUMBER_ID`, `WHATSAPP_BUSINESS_ACCOUNT_ID`, `WHATSAPP_TEST_RECIPIENTS`, `BREVO_API_KEY`, `BREVO_FROM_EMAIL`, `BREVO_FROM_NAME`, `ONESIGNAL_APP_ID`, `ONESIGNAL_REST_API_KEY`, and `ONESIGNAL_IDENTITY_PRIVATE_KEY`. Set `ONESIGNAL_IDENTITY_VERIFICATION_ENABLED=true` only after enabling the feature in OneSignal. Keep `NOTIFICATION_PROVIDER_MODE=real`, `NOTIFYHUB_DEBUG=false`, `NOTIFYHUB_ENV=production`, and `TRUST_PROXY_SSL_HEADER=true`.
+5. **Create the administrator account (no Shell on Free tier):** After `notifyhub-postgres` and `notifyhub-api` are live, open `notifyhub-postgres` → **Info → External Database URL**, copy it, and run `createsuperuser` interactively from your own PowerShell (never commit or paste the URL/password into chat):
+
+   ```powershell
+   $env:DATABASE_URL="postgresql://<from-render-external-database-url>"
+   $env:NOTIFYHUB_DEBUG="false"
+   $env:NOTIFYHUB_ENV="production"
+   $env:SECRET_KEY="temp-cli-only-not-used-for-serving"
+   $env:ALLOWED_HOSTS="localhost"
+   $env:CORS_ALLOWED_ORIGINS="https://notifyhub-seven-iota.vercel.app"
+   .venv\Scripts\python.exe backend\manage.py createsuperuser
+   Remove-Item Env:DATABASE_URL, Env:SECRET_KEY
+   ```
+
+   Enter the admin email (use it for username too if prompted) and a strong password. Login on the frontend authenticates by email.
+6. **Free-tier caveats:** Free web services sleep after 15 minutes (~30–60s cold start, which can exceed Axios's 45s timeout — open `<render-url>/api/ready/` once before demoing to wake it). Free PostgreSQL expires after 30 days.
 
 ## Environment variable checklist
 
