@@ -2,7 +2,7 @@
 
 NotifyHub is a Django REST Framework and React application for configuring and auditing login/logout notifications across WhatsApp, transactional email, and browser Web Push. Provider responses are recorded as accepted, failed, skipped, or unknown; acceptance is not proof of end-user delivery.
 
-**Deployment state:** Deployed and live on **Render** (Django + PostgreSQL) and **Vercel** (React + Vite) with GitHub Actions CI passing. Cross-origin API communication, hosted admin login, `ONESIGNAL_IDENTITY_VERIFICATION_ENABLED=true`, and live **Email** and **Web Push** notifications for both **Login** and **Logout** are verified. Both **WhatsApp** templates are submitted with a permanent Meta System User token and are currently **`PENDING` Meta approval** (real WhatsApp delivery pending approval). The walkthrough video has not been recorded yet.
+**Deployment state:** Deployed and live on **Render** (Django + PostgreSQL) and **Vercel** (React + Vite) with GitHub Actions CI passing. Cross-origin API communication, hosted admin login, `ONESIGNAL_IDENTITY_VERIFICATION_ENABLED=true`, and live **Email** and **Web Push** notifications for both **Login** and **Logout** are verified. Both **WhatsApp** templates are submitted with a permanent Meta System User token and are currently **`PENDING` Meta approval** (real WhatsApp delivery pending approval). The walkthrough video link is included below.
 
 | Resource | URL |
 | --- | --- |
@@ -12,7 +12,7 @@ NotifyHub is a Django REST Framework and React application for configuring and a
 | Backend API (Render) | https://notifyhub-api-q32n.onrender.com |
 | API docs (Swagger UI) | https://notifyhub-api-q32n.onrender.com/api/docs/ |
 | OpenAPI schema | https://notifyhub-api-q32n.onrender.com/api/schema/ |
-| Walkthrough video | `[WALKTHROUGH_VIDEO_URL - not recorded]` |
+| Walkthrough video | https://drive.google.com/drive/folders/1PG_LSKXO6xonqhf92FJIkFXB8c-2456k |
 
 ## Features
 
@@ -221,6 +221,6 @@ Detailed exact dashboard steps and release verification are in [DEPLOYMENT_GUIDE
 - Delivery is synchronous; a process crash can strand a pending attempt. There is no durable background worker, provider delivery receipt webhook, or automatic retry for ambiguous results.
 - WhatsApp templates for Login and Logout are submitted and currently `PENDING` Meta approval. A pending template is safely skipped and cannot be treated as working until Meta approves it and real delivery is verified.
 - Logout invalidates the submitted refresh token; an already issued access token remains valid until its short expiry. The app is not a penetration-tested or independently certified service.
-- The backend and frontend URLs above are live and verified. The walkthrough video URL placeholder remains until the recording is uploaded.
+- The backend, frontend, repository, CI, and walkthrough video folder links above are live. Note that WhatsApp delivery remains pending Meta approval.
 
 See [SECURITY_REVIEW.md](SECURITY_REVIEW.md), [TEST_REPORT.md](TEST_REPORT.md), and [PROGRESS.md](PROGRESS.md) for findings and current evidence.
