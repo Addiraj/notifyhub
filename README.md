@@ -1,8 +1,8 @@
 # NotifyHub
 
-NotifyHub is a Django REST Framework and React application for configuring and auditing login/logout notifications across WhatsApp, transactional email, and browser Web Push. It was built for the StarClinch backend developer assessment. Provider responses are recorded as accepted, failed, skipped, or unknown; acceptance is not proof of end-user delivery.
+NotifyHub is a Django REST Framework and React application for configuring and auditing login/logout notifications across WhatsApp, transactional email, and browser Web Push. Provider responses are recorded as accepted, failed, skipped, or unknown; acceptance is not proof of end-user delivery.
 
-**Deployment state:** GitHub repository pushed and CI passing; backend deployed on Render and frontend deployed on Vercel with cross-origin communication, hosted admin login, and real-mode provider configuration verified. OneSignal identity verification flag on Render (`ONESIGNAL_IDENTITY_VERIFICATION_ENABLED`), end-to-end hosted provider deliveries (WhatsApp pending Meta approval, Web Push receipt unverified), and walkthrough video remain to be completed/verified.
+**Deployment state:** Deployed and live on **Render** (Django + PostgreSQL) and **Vercel** (React + Vite) with GitHub Actions CI passing. Cross-origin API communication, hosted admin login, `ONESIGNAL_IDENTITY_VERIFICATION_ENABLED=true`, and live **Email** and **Web Push** notifications for both **Login** and **Logout** are verified. Both **WhatsApp** templates are submitted with a permanent Meta System User token and are currently **`PENDING` Meta approval** (real WhatsApp delivery pending approval). The walkthrough video has not been recorded yet.
 
 | Resource | URL |
 | --- | --- |
@@ -207,7 +207,7 @@ GitHub Actions runs Django tests against PostgreSQL and frontend lint, typecheck
 
 1. Push the repository to GitHub. Confirm `.env` files, `.venv`, `node_modules`, local SQLite, caches, and build output are excluded.
 2. In Render, create a Blueprint from `render.yaml`. Review the plan and database retention/cost before approving. Enter only provider secrets in Render's environment screen; this Blueprint uses `sync: false` for secrets and the two frontend-origin settings.
-3. Set `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS` to the final Vercel HTTPS origin. Deploy the backend, let the pre-deploy migration and idempotent seed command finish, then create the administrator in Render Shell.
+3. Set `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS` to the final Vercel HTTPS origin (`https://notifyhub-seven-iota.vercel.app`). On Render's Free tier (`render.yaml`), `startCommand` runs migrations and the idempotent trigger seed automatically. Create the administrator interactively via Render PostgreSQL's External Database URL (see [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md)).
 4. In Vercel, import this repository with **Root Directory** `frontend`, framework Vite, build command `npm run build`, output directory `dist`, and install command `npm ci`. Set `VITE_API_BASE_URL` to the Render API's `/api` URL and `VITE_ONESIGNAL_APP_ID` to the public OneSignal app ID.
 5. Set up the OneSignal web origin/service worker and verify CORS/API behavior using the deployed HTTPS origins. Only then update the placeholder URLs above and record a walkthrough.
 
@@ -219,8 +219,8 @@ Detailed exact dashboard steps and release verification are in [DEPLOYMENT_GUIDE
 - Production requires `DEBUG=false`, explicit hosts, HTTPS CORS origins, secure cookies, HSTS, PostgreSQL, and HTTPS redirect/proxy configuration.
 - Application throttles use the default process-local cache. Configure a trusted shared atomic rate limiter before multi-worker or high-risk public use.
 - Delivery is synchronous; a process crash can strand a pending attempt. There is no durable background worker, provider delivery receipt webhook, or automatic retry for ambiguous results.
-- WhatsApp approval, deployed-origin OneSignal identity/subscription, and real push receipt must be verified on the real hosted accounts. A pending template cannot be treated as working.
+- WhatsApp templates for Login and Logout are submitted and currently `PENDING` Meta approval. A pending template is safely skipped and cannot be treated as working until Meta approves it and real delivery is verified.
 - Logout invalidates the submitted refresh token; an already issued access token remains valid until its short expiry. The app is not a penetration-tested or independently certified service.
-- No live backend URL, frontend URL, or walkthrough video exists yet. Do not replace the marked placeholders until each resource has actually been deployed and checked.
+- The backend and frontend URLs above are live and verified. The walkthrough video URL placeholder remains until the recording is uploaded.
 
 See [SECURITY_REVIEW.md](SECURITY_REVIEW.md), [TEST_REPORT.md](TEST_REPORT.md), and [PROGRESS.md](PROGRESS.md) for findings and current evidence.
